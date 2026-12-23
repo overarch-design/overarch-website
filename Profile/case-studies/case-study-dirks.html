@@ -111,12 +111,16 @@ body.m{font-size:16px}
 <button>Send enquiry</button><p id="msg" role="status"></p></form></div></section>
 </main>
 <div id="ty" role="dialog" aria-modal="true" aria-labelledby="tyh" hidden><h2 id="tyh">Thank you</h2><p>Your enquiry has been sent. Our team will be in contact.</p><button type="button" id="tyb">Back</button></div>
-<nav aria-label="Slides"><button id="home">Back to start</button><button id="pv" aria-label="Previous slide">‹</button><span id="n"></span><button id="nx" aria-label="Next slide">›</button></nav>
+<nav aria-label="Slides"><button id="pv" aria-label="Previous slide">‹</button><span id="n"></span><button id="nx" aria-label="Next slide">›</button></nav>
 <script>
 // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxdQpvkUwASMwN0g9vZ73QdZhdE2x8Ofq9wQ3fZrj2Dzdj_XfksCteEPlZ8ulvaVe46ew/exec';
-async function sendForm(d){if(!SCRIPT_URL)throw 0;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
-try{const r=await fetch(SCRIPT_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});const j=await r.json();if(j.success!==true)throw 0}finally{clearTimeout(to)}}
+async function sendForm(d){if(!SCRIPT_URL)throw 'no script link in this page';
+if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SCRIPT_URL))throw 'the script link must end in /exec';
+const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);let j;
+try{const r=await fetch(SCRIPT_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});j=await r.json()}
+catch(e){throw 'Google did not accept the connection, check the deployment access is Anyone'}finally{clearTimeout(to)}
+if(j.success!==true)throw j.error||'the script refused the message'}
 const TIMEOUT=5*60;           // seconds allowed to complete the form
 const $=q=>document.querySelector(q),S=[...document.querySelectorAll('.s')],st=$('#stage');let i=0;
 const foot='<footer><span>Dirk’s, Davenport Centre. Front of house concept study, conceptualised by Overarch.</span><b>Overarch</b></footer>';
@@ -154,9 +158,9 @@ f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(
  if(d.website||!t0||Date.now()-t0<4000){msg.textContent='That was very quick. Check your details, then send again.';return}
  delete d.website;const b=f.querySelector('button');b.disabled=true;msg.textContent='Sending…';clearInterval(timer);
  try{await sendForm(d);reset();msg.textContent='';$('#ty').hidden=false;$('#tyb').focus()}
- catch{msg.textContent='Not sent. Please try again, or WhatsApp 079 058 8028.'}
+ catch(e){msg.textContent='Not sent ('+e+'). Please try again, or WhatsApp 079 058 8028.'}
  b.disabled=false};
 const home=()=>{$('#ty').hidden=true;plan(0);show(0)};
-$('#tyb').onclick=home;$('#home').onclick=home;
+$('#tyb').onclick=home;
 go(0);fit();
 </script></body></html>
