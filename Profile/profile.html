@@ -207,7 +207,7 @@ html,body{height:auto;overflow:visible;background:#fff;-webkit-print-color-adjus
 <button class="send" id="cfs" type="submit"><span>Send</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
 </form>
 </div>
-<div id="cfd" hidden><h2>Sent</h2><p>Thank you, our team will be in contact</p><button class="send" id="cfb" type="button"><span>Back</span></button></div>
+<div id="cfd" hidden><h2>Thank you<span style="color:var(--o)">.</span></h2><p>Your enquiry has been sent. Our team will be in contact.</p><button class="send" id="cfb" type="button"><span>Back</span></button></div>
 </div></div>
 <script>
 document.getElementById('steps').innerHTML=[['Business','Viability / Model','What should this space be?'],['People','User / Operator','How should people experience it?'],['Experience','Brand / Interaction','How should the brand come through?'],['Space','Physical / Built','How should it work?']].map((s,i)=>`<div class="a in" style="left:${80+i*280}px;top:240px;width:250px;--d:${.8+i*.7}s"><div class="node">0${i+1}</div><h3 style="margin:28px 0 6px;font-size:25px">${s[0]}</h3><p style="font-size:16px;color:var(--g)">${s[1]}</p><p style="margin-top:14px">${s[2]}</p></div>`).join('');
@@ -223,11 +223,12 @@ function full(){document.fullscreenElement?document.exitFullscreen():document.do
 function auto(){if(t){clearInterval(t);t=null}else t=setInterval(()=>go((c+1)%S.length),9000);$('au').textContent=t?'Pause':'Autoplay'}
 $('stage').onclick=()=>{if(!m.matches)go(c+1)};$('nx').onclick=()=>go(c+1);$('pv').onclick=()=>go(c-1);$('fs').onclick=full;$('au').onclick=auto;
 onkeydown=e=>{if(cf.classList.contains('open')){if(e.key==='Escape')closeCF();return}if(/BUTTON|^A$/.test(e.target.tagName)&&(e.key===' '||e.key==='Enter'))return;if(['ArrowRight',' ','PageDown','Enter'].includes(e.key))go(c+1);else if(['ArrowLeft','PageUp'].includes(e.key))go(c-1);else if(e.key==='f')full()};
-// Address of send.php on your own web hosting. Use the full https:// address if this page is on GitHub Pages.
-const SEND_URL='send.php';
-const FORM_TO='overarchdesign@gmail.com',FORM_CC='design@overarch.co.za',cf=$('cf');let lastFocus=null;
-function ferr(f){const v=n=>f[n].value.trim(),t='Name: '+v('name')+' '+v('lastname')+'\nEmail: '+v('email')+'\nWhatsApp: '+v('whatsapp')+'\nAddress: '+v('address')+'\nType of project: '+v('project')+'\nNotes: '+v('notes');
-return 'Sorry, that did not send. <a href="mailto:'+FORM_TO+'?cc='+FORM_CC+'&subject='+encodeURIComponent('Overarch enquiry')+'&body='+encodeURIComponent(t)+'">Send it by email instead</a> (your details are filled in), or WhatsApp <a href="https://wa.me/27790588028">079 058 8028</a>.'}
+// PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxdQpvkUwASMwN0g9vZ73QdZhdE2x8Ofq9wQ3fZrj2Dzdj_XfksCteEPlZ8ulvaVe46ew/exec';
+async function sendForm(d){if(!SCRIPT_URL)throw 0;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+try{const r=await fetch(SCRIPT_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});const j=await r.json();if(j.success!==true)throw 0}finally{clearTimeout(to)}}
+const cf=$('cf');let lastFocus=null;
+function ferr(){return 'Sorry, that did not send. Please try again, or WhatsApp <a href="https://wa.me/27790588028">079 058 8028</a>.'}
 function openCF(){if(t)auto();lastFocus=document.activeElement;$('cfw').hidden=false;$('cfd').hidden=true;$('cferr').innerHTML='';cf.classList.add('open');cf.scrollTop=0;setTimeout(()=>$('f-name').focus(),60)}
 function closeCF(){cf.classList.remove('open');$('cff').reset();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.querySelectorAll('.cta').forEach(b=>b.onclick=e=>{e.stopPropagation();openCF()});
@@ -239,11 +240,9 @@ if(!f.checkValidity()){f.reportValidity();return}
 const b=$('cfs'),lab=b.querySelector('span'),v=n=>f[n].value.trim();b.disabled=true;lab.textContent='Sending...';$('cferr').innerHTML='';
 b.classList.add('sending');
 const body={name:v('name'),lastname:v('lastname'),email:v('email'),whatsapp:v('whatsapp'),address:v('address'),project:v('project'),notes:v('notes'),consent:f.consent.checked,_honey:''};
-const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
-try{const r=await fetch(SEND_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
-if(!r.ok||j.success!==true)throw new Error('send failed');
+try{await sendForm(body);
 $('cfw').hidden=true;$('cfd').hidden=false;f.reset();setTimeout(()=>$('cfb').focus(),30)}
-catch(err){$('cferr').innerHTML=ferr(f)}
-finally{clearTimeout(to);b.disabled=false;b.classList.remove('sending');lab.textContent='Send'}};
+catch(err){$('cferr').innerHTML=ferr()}
+finally{b.disabled=false;b.classList.remove('sending');lab.textContent='Send'}};
 onresize=fit;fit();requestAnimationFrame(()=>go(0));
 </script></body></html>
