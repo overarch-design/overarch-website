@@ -225,10 +225,14 @@ $('stage').onclick=()=>{if(!m.matches)go(c+1)};$('nx').onclick=()=>go(c+1);$('pv
 onkeydown=e=>{if(cf.classList.contains('open')){if(e.key==='Escape')closeCF();return}if(/BUTTON|^A$/.test(e.target.tagName)&&(e.key===' '||e.key==='Enter'))return;if(['ArrowRight',' ','PageDown','Enter'].includes(e.key))go(c+1);else if(['ArrowLeft','PageUp'].includes(e.key))go(c-1);else if(e.key==='f')full()};
 // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxdQpvkUwASMwN0g9vZ73QdZhdE2x8Ofq9wQ3fZrj2Dzdj_XfksCteEPlZ8ulvaVe46ew/exec';
-async function sendForm(d){if(!SCRIPT_URL)throw 0;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
-try{const r=await fetch(SCRIPT_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});const j=await r.json();if(j.success!==true)throw 0}finally{clearTimeout(to)}}
+async function sendForm(d){if(!SCRIPT_URL)throw 'no script link in this page';
+if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SCRIPT_URL))throw 'the script link must end in /exec';
+const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);let j;
+try{const r=await fetch(SCRIPT_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});j=await r.json()}
+catch(e){throw 'Google did not accept the connection, check the deployment access is Anyone'}finally{clearTimeout(to)}
+if(j.success!==true)throw j.error||'the script refused the message'}
 const cf=$('cf');let lastFocus=null;
-function ferr(){return 'Sorry, that did not send. Please try again, or WhatsApp <a href="https://wa.me/27790588028">079 058 8028</a>.'}
+function ferr(why){return 'Sorry, that did not send ('+why+'). Please try again, or WhatsApp <a href="https://wa.me/27790588028">079 058 8028</a>.'}
 function openCF(){if(t)auto();lastFocus=document.activeElement;$('cfw').hidden=false;$('cfd').hidden=true;$('cferr').innerHTML='';cf.classList.add('open');cf.scrollTop=0;setTimeout(()=>$('f-name').focus(),60)}
 function closeCF(){cf.classList.remove('open');$('cff').reset();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.querySelectorAll('.cta').forEach(b=>b.onclick=e=>{e.stopPropagation();openCF()});
@@ -242,7 +246,7 @@ b.classList.add('sending');
 const body={name:v('name'),lastname:v('lastname'),email:v('email'),whatsapp:v('whatsapp'),address:v('address'),project:v('project'),notes:v('notes'),consent:f.consent.checked,_honey:''};
 try{await sendForm(body);
 $('cfw').hidden=true;$('cfd').hidden=false;f.reset();setTimeout(()=>$('cfb').focus(),30)}
-catch(err){$('cferr').innerHTML=ferr()}
+catch(err){$('cferr').textContent='';$('cferr').innerHTML=ferr(String(err).replace(/[<>&]/g,''))}
 finally{b.disabled=false;b.classList.remove('sending');lab.textContent='Send'}};
 onresize=fit;fit();requestAnimationFrame(()=>go(0));
 </script></body></html>
